@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>电商详情页通用模板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a1a;
+            --accent: #c9a96e;
+            --bg-warm: #faf8f5;
+            --bg-card: #ffffff;
+            --text-main: #1a1a1a;
+            --text-sub: #666666;
+            --text-light: #999999;
+            --border: #eeeeee;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #e8e8e8;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .phone-frame {
+            width: 414px;
+            max-width: 100%;
+            background: var(--bg-warm);
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.15), 0 0 0 12px #1a1a1a;
+            position: relative;
+        }
+
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 30px;
+            background: #1a1a1a;
+            border-radius: 0 0 20px 20px;
+            z-index: 100;
+        }
+
+        .phone-screen {
+            height: 100%;
+            overflow-y: auto;
+            scrollbar-width: none;
+            padding-bottom: 80px;
+        }
+
+        .phone-screen::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* 占位符图片样式 */
+        .img-placeholder {
+            background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 50%, #f0f0f0 100%);
+            background-size: 200% 200%;
+            animation: shimmer 2s ease infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .img-placeholder::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 2px dashed #cccccc;
+            margin: 8px;
+            border-radius: inherit;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .placeholder-label {
+            font-size: 11px;
+            color: #888;
+            text-align: center;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            z-index: 1;
+            backdrop-filter: blur(4px);
+        }
+
+        .placeholder-size {
+            font-size: 10px;
+            color: #aaa;
+            margin-top: 4px;
+        }
+
+        .placeholder-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+            opacity: 0.3;
+        }
+
+        /* 屏幕标签 */
+        .screen-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            z-index: 10;
+            font-weight: 500;
+        }
+
+        /* 价格标签 */
+        .price-tag {
+            color: #e53935;
+            font-weight: 700;
+        }
+
+        /* 按钮样式 */
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+            border-radius: 24px;
+            padding: 12px 32px;
+            font-weight: 600;
+            font-size: 15px;
+            border: none;
+            box-shadow: 0 4px 15px rgba(238,90,90,0.3);
+        }
+
+        .btn-secondary {
+            background: #ffc107;
+            color: #1a1a1a;
+            border-radius: 24px;
+            padding: 12px 32px;
+            font-weight: 600;
+            font-size: 15px;
+            border: none;
+        }
+
+        /* 导航点 */
+        .nav-dots {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .nav-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            transition: all 0.3s;
+        }
+
+        .nav-dot.active {
+            width: 18px;
+            background: var(--accent);
+        }
+
+        /* 标签 */
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .tag-gold {
+            background: #fdf6e3;
+            color: #b8956a;
+            border: 1px solid #f0e0c0;
+        }
+
+        .tag-red {
+            background: #fef2f2;
+            color: #ef4444;
+            border: 1px solid #fecaca;
+        }
+
+        /* 步骤圆圈 */
+        .step-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #b8956a);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        /* 评价卡片 */
+        .review-card {
+            background: #f8f8f8;
+            border-radius: 12px;
+            padding: 16px;
+            position: relative;
+        }
+
+        .review-card::before {
+            content: '"';
+            position: absolute;
+            top: 8px;
+            left: 12px;
+            font-size: 40px;
+            color: var(--accent);
+            opacity: 0.3;
+            font-family: Georgia, serif;
+            line-height: 1;
+        }
+
+        /* 底部购买栏 */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 414px;
+            max-width: 100%;
+            background: white;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-top: 1px solid var(--border);
+            z-index: 50;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+        }
+
+        /* 香韵色块 */
+        .scent-bar {
+            height: 4px;
+            border-radius: 2px;
+            position: relative;
+        }
+
+        /* 规格选择 */
+        .spec-btn {
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .spec-btn.active {
+            border-color: var(--accent);
+            background: #fdf9f3;
+        }
+
+        /* 服务标签 */
+        .service-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .service-icon {
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+        }
+
+        /* 滚动指示 */
+        .scroll-hint {
+            position: fixed;
+            right: calc(50% - 207px + 8px);
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 8px 6px;
+            border-radius: 12px;
+            font-size: 10px;
+            writing-mode: vertical-rl;
+            z-index: 60;
+            display: none;
+        }
+
+        @media (min-width: 500px) {
+            .scroll-hint {
+                display: block;
+            }
+        }
+
+        /* 返回顶部 */
+        .back-to-top {
+            position: fixed;
+            right: calc(50% - 207px + 8px);
+            bottom: 100px;
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            z-index: 60;
+            font-size: 16px;
+        }
+
+        /* 渐变文字 */
+        .gradient-text {
+            background: linear-gradient(135deg, #1a1a1a 0%, #666 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 毛玻璃效果 */
+        .glass {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* 轮播指示器 */
+        .carousel-indicator {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+        }
+
+        .carousel-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+        }
+
+        .carousel-dot.active {
+            background: white;
+            width: 16px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 手机外框 -->
+    <div class="phone-frame">
+        <div class="phone-notch"></div>
+
+        <!-- 主内容区 -->
+        <div class="phone-screen" id="mainScreen">
+
+            <!-- ========== 第1屏：首屏主视觉 ========== -->
+            <section class="relative">
+                <span class="screen-badge">第1屏 · 首屏主视觉</span>
+                <!-- 首屏大图 -->
+                <div class="img-placeholder" style="width:100%; aspect-ratio:9/16; max-height:700px;">
+                    <div class="placeholder-icon">🖼️</div>
+                    <div class="placeholder-label">
+                        产品瓶身场景图<br>
+                        <span class="placeholder-size">尺寸：750×1334px (9:16)</span>
+                    </div>
+                </div>
+
+                <!-- 浮动信息卡 -->
+                <div class="absolute bottom-0 left-0 right-0 p-5" style="background: linear-gradient(transparent, rgba(0,0,0,0.7));">
+                    <div class="text-white">
+                        <div class="flex gap-2 mb-3">
+                            <span class="tag tag-gold">木质香韵</span>
+                            <span class="tag tag-gold">50ml 主推</span>
+                            <span class="tag tag-gold">持香6h+</span>
+                        </div>
+                        <h1 class="text-2xl font-bold mb-1" style="font-family:'Noto Serif SC',serif;">「暮雪苍松」</h1>
+                        <p class="text-sm opacity-80 mb-2">木质馥奇香调 香氛喷雾</p>
+                        <p class="text-xs opacity-60 italic">"雪落松间，呼吸都是清冽的温柔"</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== 第2屏：情绪引入 ========== -->
+            <section class="relative mt-1">
+                <span class="screen-badge">第2屏 · 情绪引入</span>
+                <div class="img-placeholder" style="width:100%; aspect-ratio:16/9;">
+                    <div class="placeholder-icon">🎬</div>
+                    <div class="placeholder-label">
+                        生活方式氛围图<br>
+                        <span class="placeholder-size">尺寸：750×422px (16:9)</span>
+                    </div>
+                </div>
+                <div class="p-6 text-center" style="background: linear-gradient(180deg, #f5f5f5 0%, var(--bg-warm) 100%);">
+                    <p class="text-sm text-gray-500 leading-loose mb-1" style="font-family:'Noto Serif SC',serif;">
+                        晨雾漫过松林，霜枝低垂<br>
+                        一缕冷香穿透寒气，醒神而克制
+                    </p>
+                    <p class="text-sm text-gray-500 leading-loose mb-1" style="font-family:'Noto Serif SC',serif;">
+                        午后阳光晒暖木质纹理<br>
+                        沉稳的松脂气息缓缓释放
+                    </p>
+                    <p class="text-sm text-gray-500 leading-loose mb-3" style="font-family:'Noto Serif SC',serif;">
+                        暮色四合，余韵悠长……
+                    </p>
+                    <div class="w-12 h-px bg-gray-300 mx-auto mb-3"></div>
+                    <p class="text-base font-medium">这是「暮雪苍松」</p>
+                    <p class="text-xs text-gray-400 mt-1">一款为独处时刻调配的香氛</p>
+                </div>
+            </section>
+
+            <!-- ========== 第3屏：香韵结构 ========== -->
+            <section class="p-5 mt-2 relative">
+                <span class="screen-badge">第3屏 · 香韵结构</span>
+                <div class="text-center mb-6">
+                    <h2 class="text-lg font-bold mb-1">三重木韵 · 层层展开</h2>
+                    <p class="text-xs text-gray-400">不抢戏，只陪伴</p>
+                </div>
+
+                <!-- 香韵时间轴 -->
+                <div class="space-y-5">
+                    <!-- 前韵 -->
+                    <div class="flex gap-4">
+                        <div class="img-placeholder rounded-xl flex-shrink-0" style="width:100px; height:100px;">
+                            <div class="placeholder-label" style="font-size:9px;">
+                                香材特写<br><span class="placeholder-size">400×400</span>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xs px-2 py-1 rounded" style="background:#e8f4f8; color:#5a9aa8;">前韵</span>
+                                <div class="flex-1 h-1 rounded-full" style="background: linear-gradient(90deg, #a8d8ea, #5a9aa8);"></div>
+                            </div>
+                            <p class="text-sm font-medium mb-1">冷杉 · 佛手柑</p>
+                            <p class="text-xs text-gray-400">清晨林间，清冽醒神</p>
+                        </div>
+                    </div>
+
+                    <!-- 中韵 -->
+                    <div class="flex gap-4">
+                        <div class="img-placeholder rounded-xl flex-shrink-0" style="width:100px; height:100px; background: linear-gradient(135deg, #f0e8d8, #e0d4bc);">
+                            <div class="placeholder-label" style="font-size:9px;">
+                                香材特写<br><span class="placeholder-size">400×400</span>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xs px-2 py-1 rounded" style="background:#fdf3e0; color:#c9a96e;">中韵</span>
+                                <div class="flex-1 h-1 rounded-full" style="background: linear-gradient(90deg, #c9a96e, #a08050);"></div>
+                            </div>
+                            <p class="text-sm font-medium mb-1">雪松 · 檀香</p>
+                            <p class="text-xs text-gray-400">午后书屋，沉稳入怀</p>
+                        </div>
+                    </div>
+
+                    <!-- 尾韵 -->
+                    <div class="flex gap-4">
+                        <div class="img-placeholder rounded-xl flex-shrink-0" style="width:100px; height:100px; background: linear-gradient(135deg, #e8e0d8, #d0c8c0);">
+                            <div class="placeholder-label" style="font-size:9px;">
+                                香材特写<br><span class="placeholder-size">400×400</span>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xs px-2 py-1 rounded" style="background:#f0e8e0; color:#8b7355;">尾韵</span>
+                                <div class="flex-1 h-1 rounded-full" style="background: linear-gradient(90deg, #a09080, #706050);"></div>
+                            </div>
+                            <p class="text-sm font-medium mb-1">琥珀 · 麝香</p>
+                            <p class="text-xs text-gray-400">暮色四合，温暖留白</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== 第4屏：场景代入 ========== -->
+            <section class="mt-2 p-5 relative">
+                <span class="screen-badge">第4屏 · 场景代入</span>
+                <h2 class="text-lg font-bold mb-4 text-center">每一种时刻，都有它的位置</h2>
+
+                <!-- 场景卡片横向滚动 -->
+                <div class="flex gap-3 overflow-x-auto pb-3" style="scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;">
+                    <!-- 场景A -->
+                    <div class="flex-shrink-0" style="width:200px; scroll-snap-align: start;">
+                        <div class="img-placeholder rounded-xl mb-3" style="width:200px; height:250px;">
+                            <div class="placeholder-icon">📖</div>
+                            <div class="placeholder-label" style="font-size:9px;">
+                                场景图A · 书桌/阅读<br>
+                                <span class="placeholder-size">640×800px (4:5)</span>
+                            </div>
+                        </div>
+                        <p class="text-sm font-medium text-center">「独处时刻」</p>
+                        <p class="text-xs text-gray-400 text-center mt-1">一杯茶，一本书，一缕松香</p>
+                    </div>
+
+                    <!-- 场景B -->
+                    <div class="flex-shrink-0" style="width:200px; scroll-snap-align: start;">
+                        <div class="img-placeholder rounded-xl mb-3" style="width:200px; height:250px; background: linear-gradient(135deg, #f0e8e0, #e8ddd0);">
+                            <div class="placeholder-icon">🛏️</div>
+                            <div class="placeholder-label" style="font-size:9px;">
+                                场景图B · 枕边/睡前<br>
+                                <span class="placeholder-size">640×800px (4:5)</span>
+                            </div>
+                        </div>
+                        <p class="text-sm font-medium text-center">「睡前仪式」</p>
+                        <p class="text-xs text-gray-400 text-center mt-1">喷洒于枕巾，沉入松木梦境</p>
+                    </div>
+
+                    <!-- 场景C -->
+                    <div class="flex-shrink-0" style="width:200px; scroll-snap-align: start;">
+                        <div class="img-placeholder rounded-xl mb-3" style="width:200px; height:250px; background: linear-gradient(135deg, #e0e8f0, #d0d8e8);">
+                            <div class="placeholder-icon">💼</div>
+                            <div class="placeholder-label" style="font-size:9px;">
+                                场景图C · 通勤/出行<br>
+                                <span class="placeholder-size">640×800px (4:5)</span>
+                            </div>
+                        </div>
+                        <p class="text-sm font-medium text-center">「通勤路上」</p>
+                        <p class="text-xs text-gray-400 text-center mt-1">地铁人潮中，保持一份清冽</p>
+                    </div>
+                </div>
+
+                <div class="nav-dots">
+                    <div class="nav-dot active"></div>
+                    <div class="nav-dot"></div>
+                    <div class="nav-dot"></div>
+                </div>
+            </section>
+
+            <!-- ========== 第5屏：产品细节 ========== -->
+            <section class="mt-2 p-5 relative">
+                <span class="screen-badge">第5屏 · 产品细节</span>
+
+                <!-- 细节大图 -->
+                <div class="img-placeholder rounded-2xl mb-5" style="width:100%; aspect-ratio:1/1;">
+                    <div class="placeholder-icon">📷</div>
+                    <div class="placeholder-label">
+                        瓶身45°特写<br>
+                        <span class="placeholder-size">800×800px (1:1)</span>
+                    </div>
+                </div>
+
+                <!-- 文案 -->
+                <div class="space-y-4 mb-6">
+                    <div class="flex gap-3">
+                        <div class="w-1 h-full rounded-full flex-shrink-0" style="background: var(--accent); min-height: 40px;"></div>
+                        <div>
+                            <p class="text-sm font-medium mb-1">磨砂玻璃瓶身</p>
+                            <p class="text-xs text-gray-400">握感温润如玉，透光可见香氛色泽</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="w-1 h-full rounded-full flex-shrink-0" style="background: var(--accent); min-height: 40px;"></div>
+                        <div>
+                            <p class="text-sm font-medium mb-1">手工贴标工艺</p>
+                            <p class="text-xs text-gray-400">每一瓶略有不同，独此一份</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="w-1 h-full rounded-full flex-shrink-0" style="background: var(--accent); min-height: 40px;"></div>
+                        <div>
+                            <p class="text-sm font-medium mb-1">精密雾化喷头</p>
+                            <p class="text-xs text-gray-400">喷雾细腻如雾，不挂珠不留痕</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 喷头特写 -->
+                <div class="img-placeholder rounded-xl" style="width:100%; aspect-ratio:16/9;">
+                    <div class="placeholder-icon">🔍</div>
+                    <div class="placeholder-label">
+                        喷头雾化效果特写<br>
+                        <span class="placeholder-size">750×422px (16:9)</span>
+                    </div>
+                </div>
+
+                <!-- 参数表 -->
+                <div class="mt-5 p-4 rounded-xl" style="background: #f5f5f5;">
+                    <h3 class="text-sm font-bold mb-3">产品参数</h3>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">容量</span>
+                            <span>50ml / 10ml / 2ml</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">成分</span>
+                            <span>进口香精、食用级酒精</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">产地</span>
+                            <span>中国</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">保质期</span>
+                            <span>3年</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== 第6屏：规格与价格 ========== -->
+            <section class="mt-2 p-5 relative">
+                <span class="screen-badge">第6屏 · 规格价格</span>
+                <h2 class="text-lg font-bold mb-1 text-center">选择适合你的规格</h2>
+                <p class="text-xs text-gray-400 text-center mb-5">第一次相遇，建议从2ml开始</p>
+
+                <!-- 规格对比图 -->
+                <div class="img-placeholder rounded-xl mb-5" style="width:100%; aspect-ratio:16/9;">
+                    <div class="placeholder-icon">📐</div>
+                    <div class="placeholder-label">
+                        三款规格并排对比图<br>
+                        <span class="placeholder-size">750×422px (16:9)</span>
+                    </div>
+                </div>
+
+                <!-- 规格卡片 -->
+                <div class="space-y-3">
+                    <div class="spec-btn active flex items-center justify-between">
+                        <div class="text-left">
+                            <p class="text-sm font-medium">50ml 标准装</p>
+                            <p class="text-xs text-gray-400">日常随行，性价比之选</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="price-tag text-lg">¥<span class="text-2xl">268</span></p>
+                            <p class="text-xs text-gray-400">¥5.36/ml</p>
+                        </div>
+                    </div>
+
+                    <div class="spec-btn flex items-center justify-between">
+                        <div class="text-left">
+                            <p class="text-sm font-medium">10ml 体验装</p>
+                            <p class="text-xs text-gray-400">试闻入门，差旅便携</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="price-tag text-lg">¥<span class="text-2xl">68</span></p>
+                            <p class="text-xs text-gray-400">¥6.8/ml</p>
+                        </div>
+                    </div>
+
+                    <div class="spec-btn flex items-center justify-between">
+                        <div class="text-left">
+                            <p class="text-sm font-medium">2ml 随身装</p>
+                            <p class="text-xs text-gray-400">尝鲜无负担，包中常备</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="price-tag text-lg">¥<span class="text-2xl">19</span>.9</p>
+                            <p class="text-xs text-gray-400">¥9.95/ml</p>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-xs text-gray-400 text-center mt-4">若一眼认定，50ml刚刚好</p>
+            </section>
+
+            <!-- ========== 第7屏：使用方式 ========== -->
+            <section class="mt-2 p-5 relative">
+                <span class="screen-badge">第7屏 · 使用方式</span>
+                <h2 class="text-lg font-bold mb-5 text-center">四步，让香氛自然陪伴</h2>
+
+                <!-- 步骤图 -->
+                <div class="img-placeholder rounded-xl mb-5" style="width:100%; aspect-ratio:9/16; max-height:500px;">
+                    <div class="placeholder-icon">✋</div>
+                    <div class="placeholder-label">
+                        手部持瓶喷洒动作特写<br>
+                        <span class="placeholder-size">750×1334px (9:16)</span>
+                    </div>
+                </div>
+
+                <!-- 步骤列表 -->
+                <div class="space-y-4">
+                    <div class="flex items-start gap-4">
+                        <div class="step-circle">1</div>
+                        <div>
+                            <p class="text-sm font-medium">距</p>
+                            <p class="text-xs text-gray-400">距离肌肤15-20cm</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="step-circle">2</div>
+                        <div>
+                            <p class="text-sm font-medium">喷</p>
+                            <p class="text-xs text-gray-400">轻按喷头2-3下</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="step-circle">3</div>
+                        <div>
+                            <p class="text-sm font-medium">触</p>
+                            <p class="text-xs text-gray-400">手腕轻触，点于耳后、颈侧</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="step-circle">4</div>
+                        <div>
+                            <p class="text-sm font-medium">等</p>
+                            <p class="text-xs text-gray-400">等待数秒，让香氛随体温自然发散</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 温馨提示 -->
+                <div class="mt-5 p-4 rounded-xl" style="background: #fef9f3; border: 1px solid #f0e4d0;">
+                    <p class="text-xs text-gray-500 mb-1">💡 温馨提示</p>
+                    <p class="text-xs text-gray-400">香氛喷雾请避开眼唇及破损肌肤<br>初次使用建议先做局部测试</p>
+                </div>
+            </section>
+
+            <!-- ========== 第8屏：用户评价 ========== -->
+            <section class="mt-2 p-5 relative">
+                <span class="screen-badge">第8屏 · 用户评价</span>
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-bold">用户说</h2>
+                    <div class="flex items-center gap-1">
+                        <span class="text-sm font-bold">4.9</span>
+                        <div class="flex text-yellow-400 text-xs">★★★★★</div>
+                        <span class="text-xs text-gray-400">(2,847)</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="review-card">
+                        <p class="text-sm leading-relaxed relative z-10" style="text-indent: 1em;">
+                            不像街香那么张扬，是会被问「你今天用了什么香氛」的那种。尾调的雪松很干净，睡前用很安神。
+                        </p>
+                        <div class="flex items-center justify-between mt-3">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center text-xs">👤</div>
+                                <span class="text-xs text-gray-500">林间小鹿</span>
+                            </div>
+                            <div class="flex text-yellow-400 text-xs">★★★★★</div>
+                        </div>
+                    </div>
+
+                    <div class="review-card">
+                        <p class="text-sm leading-relaxed relative z-10" style="text-indent: 1em;">
+                            2ml太方便了，包里常备，见客户前补一下。持香时间比想象中久，下午还能闻到淡淡的琥珀尾韵。
+                        </p>
+                        <div class="flex items-center justify-between mt-3">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center text-xs">👤</div>
+                                <span class="text-xs text-gray-500">都市行者</span>
+                            </div>
+                            <div class="flex text-yellow-400 text-xs">★★★★★</div>
+                        </div>
+                    </div>
+
+                    <div class="review-card">
+                        <p class="text-sm leading-relaxed relative z-10" style="text-indent: 1em;">
+                            买给男朋友的，他平时不用香氛，但这个木质调他说「像森林的味道，不娘」。已经回购50ml了。
+                        </p>
+                        <div class="flex items-center justify-between mt-3">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center text-xs">👤</div>
+                                <span class="text-xs text-gray-500">蜜桃苏打</span>
+                            </div>
+                            <div class="flex text-yellow-400 text-xs">★★★★★</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== 第9屏：品牌背书 ========== -->
+            <section class="mt-2 relative">
+                <span class="screen-badge">第9屏 · 品牌背书</span>
+                <div class="img-placeholder" style="width:100%; aspect-ratio:16/9;">
+                    <div class="placeholder-icon">🏔️</div>
+                    <div class="placeholder-label">
+                        品牌logo + 极简留白背景<br>
+                        <span class="placeholder-size">750×422px (16:9)</span>
+                    </div>
+                </div>
+
+                <div class="p-6 text-center">
+                    <h2 class="text-xl font-bold mb-2" style="font-family:'Noto Serif SC',serif;">森息 SENXI</h2>
+                    <p class="text-sm text-gray-400 mb-1">「每一款香氛，都是一次深呼吸」</p>
+                    <div class="w-16 h-px mx-auto my-4" style="background: var(--accent);"></div>
+                    <p class="text-xs text-gray-400 leading-relaxed max-w-xs mx-auto">
+                        我们寻找世界各地的森林气息<br>
+                        将自然的呼吸，装进每一瓶香氛里
+                    </p>
+                </div>
+
+                <!-- 服务保障 -->
+                <div class="px-5 pb-5">
+                    <div class="flex justify-center gap-4 mb-5">
+                        <div class="service-item">
+                            <div class="service-icon">✓</div>
+                            <span>7天无理由退换</span>
+                        </div>
+                        <div class="service-item">
+                            <div class="service-icon">✓</div>
+                            <span>正品保证</span>
+                        </div>
+                        <div class="service-item">
+                            <div class="service-icon">✓</div>
+                            <span>顺丰包邮</span>
+                        </div>
+                    </div>
+
+                    <!-- 行动按钮 -->
+                    <div class="flex gap-3">
+                        <button class="flex-1 btn-secondary">加入购物车</button>
+                        <button class="flex-1 btn-primary">立即选购</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 底部留白 -->
+            <div style="height: 80px;"></div>
+        </div>
+
+        <!-- 底部固定购买栏 -->
+        <div class="bottom-bar">
+            <div class="flex items-center gap-4">
+                <div class="text-center">
+                    <div class="text-lg">💬</div>
+                    <div class="text-xs text-gray-400">客服</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-lg">🛒</div>
+                    <div class="text-xs text-gray-400">购物车</div>
+                </div>
+            </div>
+            <div class="flex-1 flex gap-2">
+                <button class="flex-1 py-2.5 rounded-full text-sm font-semibold" style="background: #ffc107; color: #1a1a1a;">加入购物车</button>
+                <button class="flex-1 py-2.5 rounded-full text-sm font-semibold" style="background: linear-gradient(135deg, #ff6b6b, #ee5a5a); color: white;">立即购买</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 滚动提示 -->
+    <div class="scroll-hint">↓ 滚动预览</div>
+
+    <!-- 返回顶部 -->
+    <div class="back-to-top" onclick="document.getElementById('mainScreen').scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+    <script>
+        // 禁止浏览器恢复滚动位置，确保每次打开都从第1屏开始
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+
+        const screen = document.getElementById('mainScreen');
+
+        // 页面加载时强制滚动到顶部
+        window.addEventListener('load', () => {
+            screen.scrollTop = 0;
+        });
+
+        // 模拟规格选择
+        document.querySelectorAll('.spec-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.spec-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // 轮播点指示器动画
+        const sections = document.querySelectorAll('section');
+        const navDots = document.querySelectorAll('.nav-dot');
+
+        screen.addEventListener('scroll', () => {
+            const scrollTop = screen.scrollTop;
+            sections.forEach((section, index) => {
+                const rect = section.getBoundingClientRect();
+                if (rect.top < 300 && rect.bottom > 300) {
+                    navDots.forEach(d => d.classList.remove('active'));
+                    if (navDots[index]) navDots[index].classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
